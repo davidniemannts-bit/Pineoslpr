@@ -36,6 +36,7 @@
   <button class="desktop-icon" data-app="calc"><span>🧮</span>Rechner</button>
   <button class="desktop-icon" data-app="lpr"><span>🏫</span>LPR-Zentrale</button>
   <button class="desktop-icon" data-app="settings"><span>⚙️</span>Einstellungen</button>
+  <button class="desktop-icon" data-app="lprweb"><span>🏫</span>LPR</button>
  </div>
  <div id="brand">LightOS LPR · Lernpartner:innenrat</div>
  <div id="startMenu">
@@ -128,7 +129,7 @@ updateClock();setInterval(updateClock,1000);openApp('welcome');
  const cols=menu.querySelectorAll('.startCol');
  const extraApps=[
   ['calendar','📅 Kalender'],['tasks','☑️ Aufgaben'],['mail','✉️ Postfach'],
-  ['paint','🎨 Zeichenfläche'],['browser','🌐 Weblinks'],['system','🖥️ Systeminfo']
+  ['paint','🎨 Zeichenfläche'],['browser','🌐 Weblinks'],['system','🖥️ Systeminfo'],['lprweb','🏫 LPR']
  ];
  extraApps.forEach(([key,label])=>{
   const b=document.createElement('button');b.className='startEntry';b.dataset.app=key;b.textContent=label;cols[0].append(b);
@@ -151,6 +152,7 @@ updateClock();setInterval(updateClock,1000);openApp('welcome');
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){powerMenu.style.display='none';screen.style.display='none'}});
  document.addEventListener('click',e=>{if(!powerMenu.contains(e.target)&&e.target!==power)powerMenu.style.display='none'});
  const extra={
+  lprweb:{title:'LPR',icon:'🏫',html:()=>'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px;background:#edf4fc;border-bottom:1px solid #c5d5e8"><b>🌐 LPR</b><span style="font-size:12px;color:#52657c;flex:1">https://lpr-fsos.lovable.app</span><button class="xpButton" data-url="https://lpr-fsos.lovable.app">In neuem Tab öffnen ↗</button></div><iframe title="LPR Website" src="https://lpr-fsos.lovable.app" referrerpolicy="strict-origin-when-cross-origin" style="display:block;width:100%;height:100%;min-height:500px;border:0;background:white"></iframe>'},
   calendar:{title:'Kalender',icon:'📅',html:()=>'<h2>📅 Kalender</h2><p>Lokale Terminplanung auf diesem Gerät.</p><label>Datum</label><input class="fieldFull" type="date" data-event-date><label>Termin</label><input class="fieldFull" data-event-name placeholder="z. B. LPR-Sitzung"><button class="xpButton" data-extra="add-event">Termin speichern</button><div data-events></div><p class="muted">Termine werden nur in diesem Browser gespeichert.</p>'},
   tasks:{title:'Aufgaben',icon:'☑️',html:()=>'<h2>☑️ Aufgabenliste</h2><p>Organisiere deine nächsten Schritte.</p><input class="fieldFull" data-task-name placeholder="Neue Aufgabe …"><button class="xpButton" data-extra="add-task">Aufgabe hinzufügen</button><div data-tasks></div>'},
   mail:{title:'Postfach',icon:'✉️',html:()=>'<h2>✉️ Postfach</h2><div class="status">Demo-Postfach · keine echten E-Mails werden versendet.</div><div class="mailLine"><b>LightOS-Team</b>Willkommen bei LightOS LPR!<div class="muted">Beispielnachricht</div></div><div class="mailLine"><b>LPR-Info</b>Hier könnte später die schulische Kommunikation stattfinden.<div class="muted">Beispielnachricht</div></div><h3>Nachricht entwerfen</h3><input class="fieldFull" placeholder="Betreff" data-mail-subject><textarea data-mail-body placeholder="Deine Nachricht …"></textarea><button class="xpButton" data-extra="save-draft">Entwurf lokal speichern</button><span class="muted" data-draft-status></span>'},
