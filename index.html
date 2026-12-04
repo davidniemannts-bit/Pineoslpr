@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#245edb">
-<title>PineOS LPR</title>
+<title>Überall LightOS LPR</title>
 <style>
 :root{font-family:Tahoma,Verdana,sans-serif;color:#14233b}*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#0879b9}button,input,textarea{font:inherit}button{cursor:pointer}
 #desktop{height:100dvh;padding:14px 12px 54px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 48% 42%,#51b7e9 0,#1686c4 48%,#07599f 100%)}
@@ -28,18 +28,18 @@
 </style>
 </head>
 <body>
-<main id="desktop" aria-label="PineOS LPR Desktop">
+<main id="desktop" aria-label="Überall LightOS LPR Desktop">
  <div class="icons">
-  <button class="desktop-icon" data-app="welcome"><span>🌲</span>PineOS LPR</button>
+  <button class="desktop-icon" data-app="welcome"><span>🌲</span>Überall LightOS LPR</button>
   <button class="desktop-icon" data-app="files"><span>📁</span>Dateien</button>
   <button class="desktop-icon" data-app="notes"><span>📝</span>Notizen</button>
   <button class="desktop-icon" data-app="calc"><span>🧮</span>Rechner</button>
   <button class="desktop-icon" data-app="lpr"><span>🏫</span>LPR-Zentrale</button>
   <button class="desktop-icon" data-app="settings"><span>⚙️</span>Einstellungen</button>
  </div>
- <div id="brand">PineOS LPR · Lernpartner:innenrat</div>
+ <div id="brand">Überall LightOS LPR · Lernpartner:innenrat</div>
  <div id="startMenu">
-  <div class="startHead">🌲 PineOS LPR</div>
+  <div class="startHead">🌲 Überall LightOS LPR</div>
   <div class="startGrid">
    <div class="startCol">
     <button class="startEntry" data-app="welcome">🌲 Willkommen</button>
@@ -50,7 +50,7 @@
    </div>
    <div class="startCol">
     <button class="startEntry" data-app="settings">⚙️ Einstellungen</button>
-    <button class="startEntry" data-app="about">ℹ️ Über PineOS</button>
+    <button class="startEntry" data-app="about">ℹ️ Über Überall LightOS</button>
     <button class="startEntry" id="lockBtn">🔒 Sperrbildschirm</button>
    </div>
   </div>
@@ -63,20 +63,20 @@ const desktop=document.getElementById('desktop'), menu=document.getElementById('
 let z=20,seq=0;
 const windows=new Map();
 const apps={
- welcome:{title:'Willkommen',icon:'🌲',html:()=>'<h2>Willkommen bei PineOS LPR!</h2><p>Dein digitaler Arbeitsplatz für den Lernpartner:innenrat.</p><div class="status">🌲 Gemeinsam. Digital. Für unsere Schule.</div><p>Wähle ein Programm über das Startmenü oder die Symbole auf dem Desktop.</p><button class="xpButton" data-open="lpr">Zur LPR-Zentrale</button>'},
- files:{title:'Dateien',icon:'📁',html:()=>'<h2>📁 PineOS-Dateien</h2><div class="fileRow">📄 LPR-Informationen <span class="muted">· Demo</span></div><div class="fileRow">📁 Sitzungsunterlagen <span class="muted">· Demo</span></div><div class="fileRow">📝 Eigene Notizen <span class="muted">· lokal gespeichert</span></div><p class="muted">Dies ist eine Demo-Dateiansicht. Dateien werden noch nicht zwischen Geräten synchronisiert.</p>'},
+ welcome:{title:'Willkommen',icon:'🌲',html:()=>'<h2>Willkommen bei Überall LightOS LPR!</h2><p>Dein digitaler Arbeitsplatz für den Lernpartner:innenrat.</p><div class="status">🌲 Gemeinsam. Digital. Für unsere Schule.</div><p>Wähle ein Programm über das Startmenü oder die Symbole auf dem Desktop.</p><button class="xpButton" data-open="lpr">Zur LPR-Zentrale</button>'},
+ files:{title:'Dateien',icon:'📁',html:()=>'<h2>📁 Überall LightOS-Dateien</h2><div class="fileRow">📄 LPR-Informationen <span class="muted">· Demo</span></div><div class="fileRow">📁 Sitzungsunterlagen <span class="muted">· Demo</span></div><div class="fileRow">📝 Eigene Notizen <span class="muted">· lokal gespeichert</span></div><p class="muted">Dies ist eine Demo-Dateiansicht. Dateien werden noch nicht zwischen Geräten synchronisiert.</p>'},
  notes:{title:'Notizen',icon:'📝',html:()=>'<h2>📝 Notizen</h2><p>Deine Notizen (werden in diesem Browser gespeichert):</p><textarea data-notes placeholder="Schreibe hier deine Notizen …"></textarea><p><button class="xpButton" data-action="save-notes">Speichern</button> <button class="xpButton" data-action="load-notes">Laden</button> <span class="muted" data-note-status></span></p>'},
  calc:{title:'Taschenrechner',icon:'🧮',html:()=>'<h2>🧮 Taschenrechner</h2><p><input data-calc-input style="width:100%;font-size:18px" inputmode="decimal" placeholder="z. B. (12 + 8) * 2"></p><p data-calc-result class="status">Ergebnis erscheint hier.</p><button class="xpButton" data-action="calculate">Berechnen</button>'},
  lpr:{title:'LPR-Zentrale',icon:'🏫',html:()=>'<h2>🏫 LPR-Zentrale</h2><p>Willkommen im digitalen Bereich des Lernpartner:innenrats.</p><div class="tileGrid"><div class="tile"><b>📢 Neuigkeiten</b><span class="muted">Aktuelle Informationen</span></div><div class="tile"><b>📅 Sitzungen</b><span class="muted">Termine und Planung</span></div><div class="tile"><b>💡 Ideen</b><span class="muted">Vorschläge sammeln</span></div><div class="tile"><b>📨 Kommunikation</b><span class="muted">Austausch im LPR</span></div></div><p class="muted">Diese Kacheln sind zunächst Demo-Bereiche. Für echte Konten, gemeinsame Nachrichten und Dateien wird ein Backend benötigt.</p>'},
- settings:{title:'Einstellungen',icon:'⚙️',html:()=>'<h2>⚙️ Einstellungen</h2><p><b>System:</b> PineOS LPR</p><p><b>Organisation:</b> Lernpartner:innenrat</p><p><b>Oberfläche:</b> Windows-XP-inspiriert</p><button class="xpButton" data-action="wallpaper">Hintergrund wechseln</button>'},
- about:{title:'Über PineOS',icon:'ℹ️',html:()=>'<h2>🌲 Über PineOS LPR</h2><p>PineOS LPR ist eine browserbasierte Desktop-Oberfläche für den Lernpartner:innenrat.</p><p>Version 1.0 · XP-inspiriertes Design</p><p class="muted">Kein eigenständiges PC-Betriebssystem, sondern eine Web-App.</p>'}
+ settings:{title:'Einstellungen',icon:'⚙️',html:()=>'<h2>⚙️ Einstellungen</h2><p><b>System:</b> Überall LightOS LPR</p><p><b>Organisation:</b> Lernpartner:innenrat</p><p><b>Oberfläche:</b> Windows-XP-inspiriert</p><button class="xpButton" data-action="wallpaper">Hintergrund wechseln</button>'},
+ about:{title:'Über Überall LightOS',icon:'ℹ️',html:()=>'<h2>🌲 Über Überall LightOS LPR</h2><p>Überall LightOS LPR ist eine browserbasierte Desktop-Oberfläche für den Lernpartner:innenrat.</p><p>Version 1.0 · XP-inspiriertes Design</p><p class="muted">Kein eigenständiges PC-Betriebssystem, sondern eine Web-App.</p>'}
 };
 function openApp(key){
  const app=apps[key];if(!app)return;menu.style.display='none';
  const id='pine-window-'+(++seq);
  const win=document.createElement('section');win.className='window';win.id=id;win.style.left=(125+(seq%5)*28)+'px';win.style.top=(45+(seq%5)*23)+'px';win.style.zIndex=++z;
  const bar=document.createElement('div');bar.className='titlebar';
- const label=document.createElement('span');label.textContent=app.icon+' '+app.title+' – PineOS LPR';
+ const label=document.createElement('span');label.textContent=app.icon+' '+app.title+' – Überall LightOS LPR';
  const controls=document.createElement('div');controls.className='winControls';
  const min=document.createElement('button');min.textContent='_';min.title='Minimieren';min.addEventListener('click',()=>minimize(id));
  const close=document.createElement('button');close.textContent='×';close.title='Schließen';close.addEventListener('click',()=>closeWindow(id));
@@ -102,7 +102,7 @@ function calculate(body){const field=body.querySelector('[data-calc-input]'),out
 function changeWallpaper(){desktop.style.background='radial-gradient(ellipse at 50% 40%,#69c58b 0,#238b73 48%,#075c69 100%)'}
 document.getElementById('startBtn').addEventListener('click',()=>menu.style.display=menu.style.display==='block'?'none':'block');
 document.querySelectorAll('[data-app]').forEach(b=>b.addEventListener('click',()=>openApp(b.dataset.app)));
-document.getElementById('lockBtn').addEventListener('click',()=>{menu.style.display='none';alert('PineOS LPR Demo-Sperrbildschirm. Eine echte Anmeldung ist noch nicht eingerichtet.')});
+document.getElementById('lockBtn').addEventListener('click',()=>{menu.style.display='none';alert('Überall LightOS LPR Demo-Sperrbildschirm. Eine echte Anmeldung ist noch nicht eingerichtet.')});
 document.addEventListener('click',e=>{if(!menu.contains(e.target)&&!e.target.closest('#startBtn'))menu.style.display='none'});
 function updateClock(){document.getElementById('clock').textContent=new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}
 updateClock();setInterval(updateClock,1000);openApp('welcome');
