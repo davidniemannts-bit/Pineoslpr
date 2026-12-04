@@ -103,7 +103,7 @@ function calculate(body){const field=body.querySelector('[data-calc-input]'),out
 function changeWallpaper(){desktop.style.background='radial-gradient(ellipse at 50% 40%,#69c58b 0,#238b73 48%,#075c69 100%)'}
 document.getElementById('startBtn').addEventListener('click',()=>menu.style.display=menu.style.display==='block'?'none':'block');
 document.querySelectorAll('[data-app]').forEach(b=>b.addEventListener('click',()=>openApp(b.dataset.app)));
-document.getElementById('lockBtn').addEventListener('click',()=>{menu.style.display='none';alert('LightOS LPR Demo-Sperrbildschirm. Eine echte Anmeldung ist noch nicht eingerichtet.')});
+document.getElementById('lockBtn').addEventListener('click',()=>{menu.style.display='none';lockScreen()});
 document.addEventListener('click',e=>{if(!menu.contains(e.target)&&!e.target.closest('#startBtn'))menu.style.display='none'});
 function updateClock(){document.getElementById('clock').textContent=new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}
 updateClock();setInterval(updateClock,1000);openApp('welcome');
@@ -185,6 +185,48 @@ updateClock();setInterval(updateClock,1000);openApp('welcome');
  const originalOpen=openApp;
  window.openApp=function(key){originalOpen(key);const last=[...windows.values()].at(-1);if(!last)return;const body=last.win.querySelector('.windowBody');if(key==='lprweb'){last.win.style.left='0';last.win.style.top='0';last.win.style.width='100vw';last.win.style.height='calc(100dvh - 44px)';last.win.style.maxWidth='none';last.win.style.maxHeight='none';last.win.style.minWidth='0';body.style.padding='0';body.style.margin='0';body.style.display='flex';body.style.flex='1 1 auto';body.style.height='100%';body.style.minHeight='0';body.style.overflow='hidden';const frame=body.querySelector('iframe');if(frame){frame.style.display='block';frame.style.flex='1 1 auto';frame.style.width='100%';frame.style.height='100%';frame.style.minHeight='0';frame.style.minWidth='0';frame.style.border='0'}}if(key==='tasks')renderTasks(body);if(key==='calendar')renderEvents(body);if(key==='paint'){const c=body.querySelector('[data-paint]'),ctx=c.getContext('2d');let drawing=false;function point(e){const r=c.getBoundingClientRect();return {x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height}}c.addEventListener('pointerdown',e=>{drawing=true;const p=point(e);ctx.beginPath();ctx.moveTo(p.x,p.y);c.setPointerCapture(e.pointerId)});c.addEventListener('pointermove',e=>{if(!drawing)return;const p=point(e);ctx.strokeStyle=body.querySelector('[data-paint-color]').value;ctx.lineWidth=Number(body.querySelector('[data-paint-size]').value);ctx.lineCap='round';ctx.lineTo(p.x,p.y);ctx.stroke()});c.addEventListener('pointerup',()=>drawing=false);c.addEventListener('pointercancel',()=>drawing=false)}};
  // Originale App-Funktion durch Wrapper ersetzen, damit zusätzliche Apps initialisiert werden.
+})();
+</script>
+
+
+<style>
+#loginScreen{position:fixed;inset:0;z-index:50000;display:flex;align-items:center;justify-content:center;padding:24px;color:#fff;text-align:center;background:radial-gradient(ellipse at 50% 35%,#62b9e8 0,#167fc0 48%,#073b78 100%);font-family:Tahoma,Verdana,sans-serif}
+.loginPanel{width:min(390px,100%);padding:30px 26px;background:#082e59a8;border:1px solid #a9dfff;border-radius:10px;box-shadow:0 18px 55px #001c}
+.loginAvatar{width:92px;height:92px;margin:0 auto 15px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#fff,#cce8ff);border:3px solid #fff;font-size:48px;box-shadow:0 4px 16px #0018}
+#loginScreen h1{font-size:27px;margin:8px 0}#loginDate{color:#d8efff;margin-bottom:22px}
+#loginPassword{width:100%;padding:13px;border:1px solid #9dc9ed;border-radius:4px;background:#fff;color:#15263a;font-size:16px;text-align:center;letter-spacing:2px}
+#loginSubmit{width:100%;margin-top:12px;padding:12px;border:1px solid #c8e7ff;border-radius:4px;background:linear-gradient(#5aa9e8,#145aa4);color:#fff;font-weight:bold}
+#loginError{min-height:20px;margin:12px 0 0;color:#ffd2d2;font-size:13px}
+.loginHint{margin-top:20px;color:#d4eaff;font-size:11px}
+</style>
+<div id="loginScreen" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+ <form class="loginPanel" id="loginForm">
+  <div class="loginAvatar">💡</div>
+  <h1 id="loginTitle">LightOS LPR</h1>
+  <div id="loginDate">Willkommen</div>
+  <p>Zum Entsperren bitte dein Kennwort eingeben.</p>
+  <input id="loginPassword" type="password" placeholder="Kennwort" autocomplete="current-password" aria-label="Kennwort" autofocus>
+  <button id="loginSubmit" type="submit">Entsperren&nbsp; →</button>
+  <div id="loginError" role="status" aria-live="polite"></div>
+  <div class="loginHint">LightOS LPR · Lernpartner:innenrat</div>
+ </form>
+</div>
+<script>
+(function(){
+ const LOCK_PASSWORD='LPRFSOS';
+ const overlay=document.getElementById('loginScreen');
+ const form=document.getElementById('loginForm');
+ const field=document.getElementById('loginPassword');
+ const error=document.getElementById('loginError');
+ const date=document.getElementById('loginDate');
+ function updateDate(){date.textContent=new Date().toLocaleString('de-DE',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}
+ window.lockScreen=function(){overlay.style.display='flex';field.value='';error.textContent='';updateDate();setTimeout(()=>field.focus(),50)};
+ form.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(field.value===LOCK_PASSWORD){overlay.style.display='none';field.value='';error.textContent=''}
+  else{error.textContent='Das Kennwort ist nicht richtig. Bitte erneut versuchen.';field.select()}
+ });
+ updateDate();
 })();
 </script>
 
