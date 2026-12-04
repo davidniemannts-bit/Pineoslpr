@@ -107,5 +107,84 @@ document.addEventListener('click',e=>{if(!menu.contains(e.target)&&!e.target.clo
 function updateClock(){document.getElementById('clock').textContent=new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}
 updateClock();setInterval(updateClock,1000);openApp('welcome');
 </script>
+
+<style>
+#powerBtn{height:32px;width:36px;border:1px solid #164d91;border-radius:4px;color:#fff;font-size:19px;background:linear-gradient(#398bd7,#1557a8)}
+#powerMenu{display:none;position:absolute;z-index:10002;right:5px;bottom:47px;width:230px;padding:8px;background:#f4f4f4;border:2px solid #1757a0;box-shadow:3px 4px 14px #0019}
+.powerOption{display:block;width:100%;padding:11px 9px;border:0;text-align:left;background:transparent;color:#17283f}.powerOption:hover{background:#c9e2f8}
+#powerScreen{display:none;position:fixed;inset:0;z-index:20000;background:#07101d;color:white;align-items:center;justify-content:center;text-align:center;padding:24px}
+.powerCard{max-width:440px}.powerCard h1{font-size:clamp(28px,6vw,48px);margin:12px 0}.powerCard p{color:#c5d5e8;line-height:1.6}.powerCard button{margin:8px;padding:11px 18px;border:1px solid #8bb9e8;border-radius:5px;background:#145ba4;color:#fff}
+.extraSearch{width:100%;margin:0 0 10px;padding:8px;border:1px solid #9ab5d0}.appBadge{display:inline-block;padding:4px 8px;margin:3px;background:#e8f2fc;border:1px solid #c5d9ec;border-radius:12px;font-size:12px}
+.todoLine,.mailLine{padding:9px;border-bottom:1px solid #e4eaf0;display:flex;gap:8px;align-items:center}.todoLine span{flex:1}.mailLine{display:block}.mailLine b{display:block}.fieldFull{width:100%;margin:5px 0 10px;padding:8px;border:1px solid #9aa8b8}.paintCanvas{width:100%;height:230px;border:1px solid #9aa8b8;touch-action:none;background:white}
+@media(max-width:600px){#powerMenu{right:4px;bottom:47px}.powerOption{padding:13px}}
+</style>
+<div id="powerScreen" role="dialog" aria-modal="true">
+ <div class="powerCard"><div style="font-size:52px">🌲</div><h1 id="powerTitle">LightOS LPR</h1><p id="powerMessage">Das System ist ausgeschaltet.</p><button id="powerOnBtn">⏻ LightOS einschalten</button><button id="wakeBtn" style="display:none">Weiterarbeiten</button></div>
+</div>
+<script>
+/* LightOS LPR Erweiterung */
+(function(){
+ const menu=document.getElementById('startMenu');
+ const cols=menu.querySelectorAll('.startCol');
+ const extraApps=[
+  ['calendar','📅 Kalender'],['tasks','☑️ Aufgaben'],['mail','✉️ Postfach'],
+  ['paint','🎨 Zeichenfläche'],['browser','🌐 Weblinks'],['system','🖥️ Systeminfo']
+ ];
+ extraApps.forEach(([key,label])=>{
+  const b=document.createElement('button');b.className='startEntry';b.dataset.app=key;b.textContent=label;cols[0].append(b);
+ });
+ const search=document.createElement('input');search.className='extraSearch';search.placeholder='Programme suchen …';search.setAttribute('aria-label','Programme suchen');
+ menu.querySelector('.startGrid').before(search);
+ search.addEventListener('input',()=>{const q=search.value.toLocaleLowerCase('de');menu.querySelectorAll('.startEntry[data-app]').forEach(b=>b.style.display=b.textContent.toLocaleLowerCase('de').includes(q)?'block':'none')});
+ const power=document.createElement('button');power.id='powerBtn';power.title='Ein-/Ausschalten';power.textContent='⏻';document.getElementById('taskbar').append(power);
+ const powerMenu=document.createElement('div');powerMenu.id='powerMenu';powerMenu.innerHTML='<button class="powerOption" data-power="sleep">🌙 Energiesparmodus</button><button class="powerOption" data-power="restart">🔄 Neustarten</button><button class="powerOption" data-power="off">⏻ Herunterfahren</button>';document.body.append(powerMenu);
+ const screen=document.getElementById('powerScreen'),title=document.getElementById('powerTitle'),message=document.getElementById('powerMessage'),onBtn=document.getElementById('powerOnBtn'),wakeBtn=document.getElementById('wakeBtn');
+ function showPower(mode){
+  powerMenu.style.display='none';menu.style.display='none';screen.style.display='flex';
+  if(mode==='sleep'){title.textContent='Energiesparmodus';message.textContent='LightOS LPR pausiert. Deine geöffneten Fenster bleiben in diesem Browser erhalten.';onBtn.style.display='none';wakeBtn.style.display='inline-block'}
+  else{title.textContent='LightOS LPR ist ausgeschaltet';message.textContent='Die Web-App wurde angehalten. Deine lokal gespeicherten Notizen und Aufgaben bleiben erhalten.';onBtn.style.display='inline-block';wakeBtn.style.display='none'}
+ }
+ function wake(){screen.style.display='none'}
+ power.addEventListener('click',()=>{powerMenu.style.display=powerMenu.style.display==='block'?'none':'block'});
+ powerMenu.addEventListener('click',e=>{const b=e.target.closest('[data-power]');if(!b)return;const mode=b.dataset.power;if(mode==='restart'){powerMenu.style.display='none';menu.style.display='none';screen.style.display='flex';title.textContent='LightOS LPR startet neu …';message.textContent='Die Oberfläche wird neu geladen.';onBtn.style.display='none';wakeBtn.style.display='none';setTimeout(()=>location.reload(),850)}else showPower(mode)});
+ onBtn.addEventListener('click',wake);wakeBtn.addEventListener('click',wake);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){powerMenu.style.display='none';screen.style.display='none'}});
+ document.addEventListener('click',e=>{if(!powerMenu.contains(e.target)&&e.target!==power)powerMenu.style.display='none'});
+ const extra={
+  calendar:{title:'Kalender',icon:'📅',html:()=>'<h2>📅 Kalender</h2><p>Lokale Terminplanung auf diesem Gerät.</p><label>Datum</label><input class="fieldFull" type="date" data-event-date><label>Termin</label><input class="fieldFull" data-event-name placeholder="z. B. LPR-Sitzung"><button class="xpButton" data-extra="add-event">Termin speichern</button><div data-events></div><p class="muted">Termine werden nur in diesem Browser gespeichert.</p>'},
+  tasks:{title:'Aufgaben',icon:'☑️',html:()=>'<h2>☑️ Aufgabenliste</h2><p>Organisiere deine nächsten Schritte.</p><input class="fieldFull" data-task-name placeholder="Neue Aufgabe …"><button class="xpButton" data-extra="add-task">Aufgabe hinzufügen</button><div data-tasks></div>'},
+  mail:{title:'Postfach',icon:'✉️',html:()=>'<h2>✉️ Postfach</h2><div class="status">Demo-Postfach · keine echten E-Mails werden versendet.</div><div class="mailLine"><b>LightOS-Team</b>Willkommen bei LightOS LPR!<div class="muted">Beispielnachricht</div></div><div class="mailLine"><b>LPR-Info</b>Hier könnte später die schulische Kommunikation stattfinden.<div class="muted">Beispielnachricht</div></div><h3>Nachricht entwerfen</h3><input class="fieldFull" placeholder="Betreff" data-mail-subject><textarea data-mail-body placeholder="Deine Nachricht …"></textarea><button class="xpButton" data-extra="save-draft">Entwurf lokal speichern</button><span class="muted" data-draft-status></span>'},
+  paint:{title:'Zeichenfläche',icon:'🎨',html:()=>'<h2>🎨 Zeichenfläche</h2><p>Male mit Maus, Touch oder Trackpad.</p><label>Stiftfarbe <input type="color" data-paint-color value="#145ba4"></label> <label>Stiftgröße <input type="range" min="1" max="24" value="4" data-paint-size></label> <button class="xpButton" data-extra="clear-paint">Leeren</button><canvas class="paintCanvas" width="700" height="300" data-paint></canvas>'},
+  browser:{title:'Weblinks',icon:'🌐',html:()=>'<h2>🌐 Weblinks</h2><p>Öffne häufig benötigte Seiten in einem neuen Tab.</p><div class="tileGrid"><button class="tile" data-url="https://www.google.de"><b>🔎 Suche</b><span class="muted">Websuche öffnen</span></button><button class="tile" data-url="https://www.wikipedia.org"><b>📚 Wikipedia</b><span class="muted">Wissen entdecken</span></button><button class="tile" data-url="https://github.com"><b>💻 GitHub</b><span class="muted">Projektcode</span></button><button class="tile" data-url="https://www.km.bayern.de"><b>🏫 Bildungsportal</b><span class="muted">Beispiel-Link</span></button></div><p class="muted">Externe Seiten öffnen sich in einem neuen Browser-Tab.</p>'},
+  system:{title:'Systeminfo',icon:'🖥️',html:()=>'<h2>🖥️ Systeminformationen</h2><div class="status"><b>LightOS LPR</b><br>Web-Desktop · Version 2.0</div><p><b>Browser:</b> '+navigator.userAgent.replace(/</g,'&lt;')+'</p><p><b>Bildschirm:</b> '+screen.width+' × '+screen.height+'</p><p><b>Sprache:</b> '+navigator.language+'</p><p><b>Speicher:</b> Lokaler Browser-Speicher</p><p class="muted">Dies ist eine Web-App und kein eigenständiges Betriebssystem.</p>'}
+ };
+ Object.assign(apps,extra);
+ document.addEventListener('click',e=>{
+  const appButton=e.target.closest('[data-app]');if(appButton&&extra[appButton.dataset.app]){openApp(appButton.dataset.app);return}
+  const urlButton=e.target.closest('[data-url]');if(urlButton){window.open(urlButton.dataset.url,'_blank','noopener');return}
+  const action=e.target.closest('[data-extra]');if(!action)return;
+  const body=action.closest('.windowBody');if(!body)return;
+  if(action.dataset.extra==='add-task'){
+   const field=body.querySelector('[data-task-name]'),value=field.value.trim();if(!value)return;
+   const tasks=JSON.parse(localStorage.getItem('lightos-tasks')||'[]');tasks.push({text:value,done:false});localStorage.setItem('lightos-tasks',JSON.stringify(tasks));field.value='';renderTasks(body);
+  }
+  if(action.dataset.extra==='toggle-task'){const tasks=JSON.parse(localStorage.getItem('lightos-tasks')||'[]');const i=Number(action.dataset.index);if(tasks[i])tasks[i].done=!tasks[i].done;localStorage.setItem('lightos-tasks',JSON.stringify(tasks));renderTasks(body)}
+  if(action.dataset.extra==='delete-task'){const tasks=JSON.parse(localStorage.getItem('lightos-tasks')||'[]');tasks.splice(Number(action.dataset.index),1);localStorage.setItem('lightos-tasks',JSON.stringify(tasks));renderTasks(body)}
+  if(action.dataset.extra==='add-event'){
+   const date=body.querySelector('[data-event-date]').value,name=body.querySelector('[data-event-name]').value.trim();if(!date||!name)return;
+   const events=JSON.parse(localStorage.getItem('lightos-events')||'[]');events.push({date,name});events.sort((a,b)=>a.date.localeCompare(b.date));localStorage.setItem('lightos-events',JSON.stringify(events));body.querySelector('[data-event-name]').value='';renderEvents(body);
+  }
+  if(action.dataset.extra==='save-draft'){const draft={subject:body.querySelector('[data-mail-subject]').value,body:body.querySelector('[data-mail-body]').value};localStorage.setItem('lightos-mail-draft',JSON.stringify(draft));body.querySelector('[data-draft-status]').textContent=' Entwurf lokal gespeichert ✓'}
+  if(action.dataset.extra==='clear-paint'){const c=body.querySelector('[data-paint]'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height)}
+ });
+ function renderTasks(body){const box=body.querySelector('[data-tasks]');if(!box)return;const tasks=JSON.parse(localStorage.getItem('lightos-tasks')||'[]');box.innerHTML=tasks.map((t,i)=>'<div class="todoLine"><button class="xpButton" data-extra="toggle-task" data-index="'+i+'">'+(t.done?'✓':'○')+'</button><span style="'+(t.done?'text-decoration:line-through;color:#899':'')+'">'+escapeText(t.text)+'</span><button class="xpButton" data-extra="delete-task" data-index="'+i+'">×</button></div>').join('')||'<p class="muted">Noch keine Aufgaben.</p>'}
+ function renderEvents(body){const box=body.querySelector('[data-events]');if(!box)return;const events=JSON.parse(localStorage.getItem('lightos-events')||'[]');box.innerHTML=events.map(e=>'<div class="fileRow"><b>'+escapeText(e.date)+'</b> · '+escapeText(e.name)+'</div>').join('')||'<p class="muted">Noch keine Termine gespeichert.</p>'}
+ function escapeText(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+ const originalOpen=openApp;
+ window.openApp=function(key){originalOpen(key);const last=[...windows.values()].at(-1);if(!last)return;const body=last.win.querySelector('.windowBody');if(key==='tasks')renderTasks(body);if(key==='calendar')renderEvents(body);if(key==='paint'){const c=body.querySelector('[data-paint]'),ctx=c.getContext('2d');let drawing=false;function point(e){const r=c.getBoundingClientRect();return {x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height}}c.addEventListener('pointerdown',e=>{drawing=true;const p=point(e);ctx.beginPath();ctx.moveTo(p.x,p.y);c.setPointerCapture(e.pointerId)});c.addEventListener('pointermove',e=>{if(!drawing)return;const p=point(e);ctx.strokeStyle=body.querySelector('[data-paint-color]').value;ctx.lineWidth=Number(body.querySelector('[data-paint-size]').value);ctx.lineCap='round';ctx.lineTo(p.x,p.y);ctx.stroke()});c.addEventListener('pointerup',()=>drawing=false);c.addEventListener('pointercancel',()=>drawing=false)}};
+ // Originale App-Funktion durch Wrapper ersetzen, damit zusätzliche Apps initialisiert werden.
+})();
+</script>
+
 </body>
 </html>
