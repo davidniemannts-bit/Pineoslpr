@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#245edb">
+<title>PineOS LPR</title>
+<style>
+:root{font-family:Tahoma,Verdana,sans-serif;color:#14233b}*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#0879b9}button,input,textarea{font:inherit}button{cursor:pointer}
+#desktop{height:100dvh;padding:14px 12px 54px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 48% 42%,#51b7e9 0,#1686c4 48%,#07599f 100%)}
+#desktop:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(145deg,transparent 58%,#ffffff0d 58.2%,transparent 59%)}
+.icons{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:100px}
+.desktop-icon{width:88px;min-height:78px;border:1px solid transparent;border-radius:3px;background:transparent;color:#fff;text-shadow:1px 1px 2px #123;text-align:center;padding:5px;font-size:12px}
+.desktop-icon:hover,.desktop-icon:focus{background:#ffffff30;border:1px dotted #fff;outline:0}.desktop-icon span{display:block;font-size:32px;margin-bottom:5px}
+#brand{position:absolute;right:20px;bottom:57px;color:#ffffffb8;font-size:12px;text-shadow:1px 1px #135;z-index:1}
+#taskbar{position:absolute;z-index:10000;bottom:0;left:0;right:0;height:44px;display:flex;align-items:center;gap:7px;padding:4px;background:linear-gradient(#3c9bea,#1765bd 48%,#124da0);border-top:1px solid #8cc9ff;box-shadow:0 -1px 4px #1238}
+#startBtn{height:35px;padding:0 18px;border:1px solid #245e21;border-radius:4px 13px 13px 4px;color:#fff;font-weight:bold;font-size:16px;text-shadow:1px 1px #24551a;background:linear-gradient(#83d65c,#328c20 55%,#176a16);box-shadow:inset 0 1px #d5ffc0}
+#taskItems{display:flex;gap:5px;flex:1;min-width:0;overflow:hidden}.task-item{max-width:180px;min-width:105px;height:32px;padding:5px 10px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:white;border:1px solid #164d91;border-radius:3px;background:linear-gradient(#398bd7,#1557a8)}.task-item.active{background:linear-gradient(#164f9a,#337fc7);box-shadow:inset 1px 1px 3px #092f67}
+#clock{height:32px;display:flex;align-items:center;padding:0 11px;color:white;font-size:12px;background:linear-gradient(#1764b3,#358bd5);border:1px solid #164d91}
+#startMenu{display:none;position:absolute;z-index:10001;left:3px;bottom:44px;width:min(360px,calc(100vw - 6px));background:#f4f4f4;border:2px solid #1757a0;box-shadow:3px 4px 14px #0019}
+.startHead{padding:15px;color:white;font-size:20px;font-weight:bold;background:linear-gradient(#3e91d5,#1354a2)}.startGrid{display:grid;grid-template-columns:1fr 1fr;min-height:255px}.startCol{padding:9px}.startCol+ .startCol{background:#dce9f7}.startEntry{display:block;width:100%;padding:10px 6px;text-align:left;border:0;background:transparent;font-size:13px;color:#17283f}.startEntry:hover{background:#b9d8f4}
+.window{position:absolute;z-index:10;left:150px;top:65px;width:min(510px,calc(100vw - 30px));max-height:calc(100dvh - 120px);display:flex;flex-direction:column;background:#ece9d8;border:1px solid #164b8e;box-shadow:3px 4px 13px #0018;min-width:270px}
+.titlebar{height:30px;flex:none;padding:4px 5px 4px 9px;color:white;font-weight:bold;font-size:13px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(#3e9be8,#1556ae 55%,#286ec0);cursor:move;touch-action:none}
+.winControls{display:flex;gap:3px}.winControls button{width:22px;height:21px;padding:0;border:1px solid white;border-radius:3px;color:white;font-weight:bold;background:linear-gradient(#78b9ed,#1857a8)}
+.windowBody{padding:14px;background:#fff;overflow:auto;min-height:125px}.windowBody h2{margin:0 0 12px;font-size:19px;color:#164b8e}.windowBody h3{margin:4px 0 10px}.windowBody p{line-height:1.45}.windowFooter{padding:7px;background:#ece9d8;border-top:1px solid #ccc;text-align:right}.xpButton{padding:6px 13px;background:linear-gradient(#fff,#ddd);border:1px solid #888;border-radius:3px;color:#111}.xpButton:hover{border-color:#286ec0;background:linear-gradient(#fff,#e7f2ff)}
+.windowBody textarea{width:100%;min-height:150px;padding:8px;border:1px solid #9a9a9a;resize:vertical}.windowBody input{max-width:100%;padding:7px;border:1px solid #888}.tileGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tile{padding:12px;border:1px solid #b5cbe0;background:#f2f7fc;text-align:left;border-radius:3px}.tile b{display:block;margin-bottom:5px}.muted{color:#64748b;font-size:12px}.status{padding:9px;background:#eaf4ff;border:1px solid #bfd8f1}.fileRow{padding:8px;border-bottom:1px solid #e5e7eb}
+@media(max-width:600px){#desktop{padding:8px 5px 52px}.icons{gap:2px}.desktop-icon{min-height:68px}.window{left:8px!important;top:35px!important;width:calc(100vw - 16px);max-height:calc(100dvh - 100px)}#brand{font-size:10px;right:10px}.task-item{min-width:65px;max-width:100px;font-size:11px}#clock{padding:0 6px}}
+</style>
+</head>
+<body>
+<main id="desktop" aria-label="PineOS LPR Desktop">
+ <div class="icons">
+  <button class="desktop-icon" data-app="welcome"><span>🌲</span>PineOS LPR</button>
+  <button class="desktop-icon" data-app="files"><span>📁</span>Dateien</button>
+  <button class="desktop-icon" data-app="notes"><span>📝</span>Notizen</button>
+  <button class="desktop-icon" data-app="calc"><span>🧮</span>Rechner</button>
+  <button class="desktop-icon" data-app="lpr"><span>🏫</span>LPR-Zentrale</button>
+  <button class="desktop-icon" data-app="settings"><span>⚙️</span>Einstellungen</button>
+ </div>
+ <div id="brand">PineOS LPR · Lernpartner:innenrat</div>
+ <div id="startMenu">
+  <div class="startHead">🌲 PineOS LPR</div>
+  <div class="startGrid">
+   <div class="startCol">
+    <button class="startEntry" data-app="welcome">🌲 Willkommen</button>
+    <button class="startEntry" data-app="files">📁 Dateien</button>
+    <button class="startEntry" data-app="notes">📝 Notizen</button>
+    <button class="startEntry" data-app="calc">🧮 Rechner</button>
+    <button class="startEntry" data-app="lpr">🏫 LPR-Zentrale</button>
+   </div>
+   <div class="startCol">
+    <button class="startEntry" data-app="settings">⚙️ Einstellungen</button>
+    <button class="startEntry" data-app="about">ℹ️ Über PineOS</button>
+    <button class="startEntry" id="lockBtn">🔒 Sperrbildschirm</button>
+   </div>
+  </div>
+ </div>
+</main>
+<footer id="taskbar"><button id="startBtn">🌲 Start</button><div id="taskItems"></div><div id="clock"></div></footer>
+<script>
+'use strict';
+const desktop=document.getElementById('desktop'), menu=document.getElementById('startMenu'), taskItems=document.getElementById('taskItems');
+let z=20,seq=0;
+const windows=new Map();
+const apps={
+ welcome:{title:'Willkommen',icon:'🌲',html:()=>'<h2>Willkommen bei PineOS LPR!</h2><p>Dein digitaler Arbeitsplatz für den Lernpartner:innenrat.</p><div class="status">🌲 Gemeinsam. Digital. Für unsere Schule.</div><p>Wähle ein Programm über das Startmenü oder die Symbole auf dem Desktop.</p><button class="xpButton" data-open="lpr">Zur LPR-Zentrale</button>'},
+ files:{title:'Dateien',icon:'📁',html:()=>'<h2>📁 PineOS-Dateien</h2><div class="fileRow">📄 LPR-Informationen <span class="muted">· Demo</span></div><div class="fileRow">📁 Sitzungsunterlagen <span class="muted">· Demo</span></div><div class="fileRow">📝 Eigene Notizen <span class="muted">· lokal gespeichert</span></div><p class="muted">Dies ist eine Demo-Dateiansicht. Dateien werden noch nicht zwischen Geräten synchronisiert.</p>'},
+ notes:{title:'Notizen',icon:'📝',html:()=>'<h2>📝 Notizen</h2><p>Deine Notizen (werden in diesem Browser gespeichert):</p><textarea data-notes placeholder="Schreibe hier deine Notizen …"></textarea><p><button class="xpButton" data-action="save-notes">Speichern</button> <button class="xpButton" data-action="load-notes">Laden</button> <span class="muted" data-note-status></span></p>'},
+ calc:{title:'Taschenrechner',icon:'🧮',html:()=>'<h2>🧮 Taschenrechner</h2><p><input data-calc-input style="width:100%;font-size:18px" inputmode="decimal" placeholder="z. B. (12 + 8) * 2"></p><p data-calc-result class="status">Ergebnis erscheint hier.</p><button class="xpButton" data-action="calculate">Berechnen</button>'},
+ lpr:{title:'LPR-Zentrale',icon:'🏫',html:()=>'<h2>🏫 LPR-Zentrale</h2><p>Willkommen im digitalen Bereich des Lernpartner:innenrats.</p><div class="tileGrid"><div class="tile"><b>📢 Neuigkeiten</b><span class="muted">Aktuelle Informationen</span></div><div class="tile"><b>📅 Sitzungen</b><span class="muted">Termine und Planung</span></div><div class="tile"><b>💡 Ideen</b><span class="muted">Vorschläge sammeln</span></div><div class="tile"><b>📨 Kommunikation</b><span class="muted">Austausch im LPR</span></div></div><p class="muted">Diese Kacheln sind zunächst Demo-Bereiche. Für echte Konten, gemeinsame Nachrichten und Dateien wird ein Backend benötigt.</p>'},
+ settings:{title:'Einstellungen',icon:'⚙️',html:()=>'<h2>⚙️ Einstellungen</h2><p><b>System:</b> PineOS LPR</p><p><b>Organisation:</b> Lernpartner:innenrat</p><p><b>Oberfläche:</b> Windows-XP-inspiriert</p><button class="xpButton" data-action="wallpaper">Hintergrund wechseln</button>'},
+ about:{title:'Über PineOS',icon:'ℹ️',html:()=>'<h2>🌲 Über PineOS LPR</h2><p>PineOS LPR ist eine browserbasierte Desktop-Oberfläche für den Lernpartner:innenrat.</p><p>Version 1.0 · XP-inspiriertes Design</p><p class="muted">Kein eigenständiges PC-Betriebssystem, sondern eine Web-App.</p>'}
+};
+function openApp(key){
+ const app=apps[key];if(!app)return;menu.style.display='none';
+ const id='pine-window-'+(++seq);
+ const win=document.createElement('section');win.className='window';win.id=id;win.style.left=(125+(seq%5)*28)+'px';win.style.top=(45+(seq%5)*23)+'px';win.style.zIndex=++z;
+ const bar=document.createElement('div');bar.className='titlebar';
+ const label=document.createElement('span');label.textContent=app.icon+' '+app.title+' – PineOS LPR';
+ const controls=document.createElement('div');controls.className='winControls';
+ const min=document.createElement('button');min.textContent='_';min.title='Minimieren';min.addEventListener('click',()=>minimize(id));
+ const close=document.createElement('button');close.textContent='×';close.title='Schließen';close.addEventListener('click',()=>closeWindow(id));
+ controls.append(min,close);bar.append(label,controls);
+ const body=document.createElement('div');body.className='windowBody';body.innerHTML=app.html();
+ const footer=document.createElement('div');footer.className='windowFooter';
+ const closeBottom=document.createElement('button');closeBottom.className='xpButton';closeBottom.textContent='Schließen';closeBottom.addEventListener('click',()=>closeWindow(id));footer.append(closeBottom);
+ win.append(bar,body,footer);desktop.append(win);
+ const task=document.createElement('button');task.className='task-item active';task.textContent=app.icon+' '+app.title;task.addEventListener('click',()=>{if(win.style.display==='none'){win.style.display='flex';focusWindow(id)}else{minimize(id)}});taskItems.append(task);
+ windows.set(id,{win,task,key});win.addEventListener('pointerdown',()=>focusWindow(id));
+ bar.addEventListener('pointerdown',e=>dragStart(e,win,bar));
+ body.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.open)openApp(b.dataset.open);if(b.dataset.action==='save-notes')saveNotes(body);if(b.dataset.action==='load-notes')loadNotes(body);if(b.dataset.action==='calculate')calculate(body);if(b.dataset.action==='wallpaper')changeWallpaper()});
+ if(key==='notes')loadNotes(body);
+ focusWindow(id);
+}
+function focusWindow(id){const item=windows.get(id);if(!item)return;item.win.style.zIndex=++z;for(const [k,v] of windows)v.task.classList.toggle('active',k===id)}
+function closeWindow(id){const item=windows.get(id);if(!item)return;item.win.remove();item.task.remove();windows.delete(id)}
+function minimize(id){const item=windows.get(id);if(item){item.win.style.display='none';item.task.classList.remove('active')}}
+function dragStart(e,win,bar){if(e.target.closest('button'))return;e.preventDefault();const rect=win.getBoundingClientRect(),sx=e.clientX,sy=e.clientY;focusWindow(win.id);function move(ev){const maxX=innerWidth-win.offsetWidth;win.style.left=Math.max(0,Math.min(maxX,rect.left+ev.clientX-sx))+'px';win.style.top=Math.max(0,Math.min(innerHeight-95,rect.top+ev.clientY-sy))+'px'}function stop(){document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',stop)}document.addEventListener('pointermove',move);document.addEventListener('pointerup',stop,{once:true})}
+function saveNotes(body){const area=body.querySelector('[data-notes]');try{localStorage.setItem('pineos-lpr-notes',area.value);body.querySelector('[data-note-status]').textContent='Gespeichert ✓'}catch{body.querySelector('[data-note-status]').textContent='Speichern nicht möglich'}}
+function loadNotes(body){const area=body.querySelector('[data-notes]');try{area.value=localStorage.getItem('pineos-lpr-notes')||''}catch{area.value=''}}
+function calculate(body){const field=body.querySelector('[data-calc-input]'),out=body.querySelector('[data-calc-result]');const value=field.value.trim();if(!value||!/^[0-9+*/().,\s-]+$/.test(value)){out.textContent='Bitte eine gültige Rechnung eingeben.';return}const tokens=value.replace(/,/g,'.').match(/\d+(?:\.\d+)?|[()+*/-]/g);if(!tokens||tokens.join('')!==value.replace(/,/g,'.').replace(/\s/g,'')){out.textContent='Eingabe konnte nicht gelesen werden.';return}let i=0;function expr(){let n=term();while(tokens[i]==='+'||tokens[i]==='-'){const op=tokens[i++],r=term();n=op==='+'?n+r:n-r}return n}function term(){let n=factor();while(tokens[i]==='*'||tokens[i]==='/'){const op=tokens[i++],r=factor();if(op==='/'&&r===0)throw Error();n=op==='*'?n*r:n/r}return n}function factor(){if(tokens[i]==='+'){i++;return factor()}if(tokens[i]==='-'){i++;return-factor()}if(tokens[i]==='('){i++;const n=expr();if(tokens[i++]!==')')throw Error();return n}const t=tokens[i++];if(!t||!/^\d/.test(t))throw Error();return Number(t)}try{const result=expr();if(i!==tokens.length||!Number.isFinite(result))throw Error();out.textContent='Ergebnis: '+result}catch{out.textContent='Rechnung konnte nicht berechnet werden.'}}
+function changeWallpaper(){desktop.style.background='radial-gradient(ellipse at 50% 40%,#69c58b 0,#238b73 48%,#075c69 100%)'}
+document.getElementById('startBtn').addEventListener('click',()=>menu.style.display=menu.style.display==='block'?'none':'block');
+document.querySelectorAll('[data-app]').forEach(b=>b.addEventListener('click',()=>openApp(b.dataset.app)));
+document.getElementById('lockBtn').addEventListener('click',()=>{menu.style.display='none';alert('PineOS LPR Demo-Sperrbildschirm. Eine echte Anmeldung ist noch nicht eingerichtet.')});
+document.addEventListener('click',e=>{if(!menu.contains(e.target)&&!e.target.closest('#startBtn'))menu.style.display='none'});
+function updateClock(){document.getElementById('clock').textContent=new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}
+updateClock();setInterval(updateClock,1000);openApp('welcome');
+</script>
+</body>
+</html>
